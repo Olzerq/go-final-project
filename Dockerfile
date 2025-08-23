@@ -9,7 +9,7 @@ RUN curl -fsSL https://go.dev/dl/go1.21.13.linux-amd64.tar.gz | tar -C /usr/loca
 
 ENV PATH="/usr/local/go/bin:$PATH"
 
-COPY . .
+COPY tests .
 
 ENV CGO_ENABLED=1
 
