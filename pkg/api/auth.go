@@ -26,36 +26,36 @@ type Claims struct {
 
 func signInHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeJSON(w, map[string]string{"error": "Метод не поддерживается"})
+		writeJSON(w, map[string]string{"error": "Метод не поддерживается"}, http.StatusMethodNotAllowed)
 		return
 	}
 
 	// Получаем пароль из переменной окружения
 	envPassword := os.Getenv("TODO_PASSWORD")
 	if envPassword == "" {
-		writeJSON(w, map[string]string{"error": "Аутентификация не настроена"})
+		writeJSON(w, map[string]string{"error": "Аутентификация не настроена"}, http.StatusInternalServerError)
 		return
 	}
 
 	var req SignInRequest
 	decoder := json.NewDecoder(r.Body)
 	if err := decoder.Decode(&req); err != nil {
-		writeJSON(w, map[string]string{"error": "Ошибка при разборе JSON: " + err.Error()})
+		writeJSON(w, map[string]string{"error": "Ошибка при разборе JSON: " + err.Error()}, http.StatusBadRequest)
 		return
 	}
 
 	if req.Password != envPassword {
-		writeJSON(w, map[string]string{"error": "Неверный пароль"})
+		writeJSON(w, map[string]string{"error": "Неверный пароль"}, http.StatusUnauthorized)
 		return
 	}
 
 	token, err := createToken(envPassword)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": "Ошибка создания токена: " + err.Error()})
+		writeJSON(w, map[string]string{"error": "Ошибка создания токена: " + err.Error()}, http.StatusInternalServerError)
 		return
 	}
 
-	writeJSON(w, TokenResponse{Token: token})
+	writeJSON(w, TokenResponse{Token: token}, http.StatusOK)
 }
 
 // Функция для создания JWT токена

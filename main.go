@@ -31,6 +31,8 @@ func main() {
 	// Формируем адрес сервера
 	addr := ":" + port
 
+	log.Printf("Веб-сервер запущен на http://localhost%s/", addr)
+
 	err = http.ListenAndServe(addr, nil)
 	if err != nil {
 		log.Fatalf("Ошибка запуска сервера: %v", err)

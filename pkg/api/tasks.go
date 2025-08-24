@@ -12,7 +12,7 @@ type TasksResp struct {
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	// Проверяем метод запроса
 	if r.Method != http.MethodGet {
-		writeJSON(w, map[string]string{"error": "Метод не поддерживается"})
+		writeJSON(w, map[string]string{"error": "Метод не поддерживается"}, http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -28,7 +28,7 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		writeJSON(w, map[string]string{"error": "Ошибка при получении задач: " + err.Error()})
+		writeJSON(w, map[string]string{"error": "Ошибка при получении задач: " + err.Error()}, http.StatusInternalServerError)
 		return
 	}
 
@@ -38,5 +38,5 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, TasksResp{
 		Tasks: tasks,
-	})
+	}, http.StatusOK)
 }

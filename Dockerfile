@@ -1,17 +1,12 @@
-FROM ubuntu:22.04 AS builder
+FROM golang:1.23 AS builder
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y gcc libc-dev curl \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-RUN curl -fsSL https://go.dev/dl/go1.21.13.linux-amd64.tar.gz | tar -C /usr/local -xz
-
-ENV PATH="/usr/local/go/bin:$PATH"
-
-COPY tests .
+COPY . .
 
 ENV CGO_ENABLED=1
+
+RUN go mod download
 
 RUN go build -o go_final_project .
 

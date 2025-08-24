@@ -13,28 +13,28 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 	decoder := json.NewDecoder(r.Body)
 	if err := decoder.Decode(&task); err != nil {
-		writeJSON(w, map[string]string{"error": "Ошибка десериализации JSON: " + err.Error()})
+		writeJSON(w, map[string]string{"error": "Ошибка десериализации JSON: " + err.Error()}, http.StatusBadRequest)
 		return
 	}
 	// Проверяем наличие заголовка
 	if task.Title == "" {
-		writeJSON(w, map[string]string{"error": "Не указан заголовок задачи"})
+		writeJSON(w, map[string]string{"error": "Не указан заголовок задачи"}, http.StatusBadRequest)
 		return
 	}
 	// Проверяем дату
 	if err := checkAndAdjustDate(&task); err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
 		return
 	}
 
 	// Добавляем задачу в БД
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": "Ошибка при добавлении задачи: " + err.Error()})
+		writeJSON(w, map[string]string{"error": "Ошибка при добавлении задачи: " + err.Error()}, http.StatusInternalServerError)
 		return
 	}
 
-	writeJSON(w, map[string]string{"id": fmt.Sprintf("%d", id)})
+	writeJSON(w, map[string]string{"id": fmt.Sprintf("%d", id)}, http.StatusOK)
 }
 func afterNow(taskDate time.Time, now time.Time) bool {
 	taskDate = taskDate.Truncate(24 * time.Hour)
